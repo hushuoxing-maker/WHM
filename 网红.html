@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>古月·网红INS风门头提示词生成器</title>
+<style>
+*{
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+body{
+ body{
+  background: url("bg.jpg") no-repeat center center fixed;
+  background-size: cover;
+  min-height: 100vh;
+  padding: 20px 0 60px;
+}
+/* 顶部标题栏 */
+.header{
+  width: 100%;
+  background: linear-gradient(90deg, #F472B6, #EC4899);
+  color: #fff;
+  text-align: center;
+  padding: 40px 20px;
+  margin-bottom: 30px;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 4px 16px rgba(244,114,182,0.12);
+}
+.header h1{
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.header p{
+  font-size: 15px;
+  opacity: 0.9;
+}
+/* 输入容器 */
+.input-wrap{
+  max-width: 800px;
+  margin: 0 auto 30px;
+  background: #fff;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+}
+.label{
+  font-size: 16px;
+  color: #1F2937;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+.input-box{
+  width: 100%;
+  padding: 15px 20px;
+  font-size: 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  outline: none;
+  transition: 0.2s;
+  margin-bottom: 20px;
+}
+.input-box:focus{
+  border-color: #F472B6;
+  box-shadow: 0 0 0 4px rgba(244,114,182,0.1);
+}
+.gen-btn{
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(90deg, #F472B6, #F9A8D4);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.gen-btn:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(244,114,182,0.15);
+}
+.gen-btn:disabled{
+  background: #FDCFE8;
+  cursor: not-allowed;
+  transform: none;
+}
+/* 结果区域 */
+.result-wrap{
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.result-item{
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  border-left: 4px solid #F472B6;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+.item-text{
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #374151;
+}
+.copy-btn{
+  padding: 8px 12px;
+  background: #F472B6;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+.copy-btn:hover{
+  background: #DB2777;
+}
+.copy-btn.copied{
+  background: #CCCCCC !important;
+  color: #666666 !important;
+  cursor: default !important;
+}
+/* 一键复制全部 */
+.copy-all-btn{
+  display: block;
+  margin: 20px auto 0;
+  padding: 12px 24px;
+  background: #F472B6;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.copy-all-btn:hover{
+  background: #DB2777;
+}
+</style>
+
+<!-- 顶部标题 -->
+<div class="header">
+  <h1>🌸 古月·网红INS风商业门头提示词生成器</h1>
+  <p>白天正立面｜平视无遮挡｜8K写实｜100%可施工</p>
+</div>
+
+<!-- 输入区域 -->
+<div class="input-wrap">
+  <div class="label">请输入店铺行业类型（必填）</div>
+  <input type="text" class="input-box" id="industryInput" placeholder="例如：奶茶咖啡、甜品烘焙、美甲美睫、花艺手作、女装买手店、轻食简餐">
+  <button class="gen-btn" id="genBtn" onclick="generatePrompts()">🚀 生成20组提示词</button>
+</div>
+
+<!-- 结果展示区域 -->
+<div class="result-wrap" id="resultWrap"></div>
+
+<script>
+// 存储所有生成的提示词
+let allPrompts = [];
+
+// 真随机生成提示词（每次刷新都不同，20组不重复）
+function randomItem(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function createPrompt(industry) {
+
+  const colorStyles = [
+    "奶油白+浅粉色系","雾霾蓝+米白色系","马卡龙粉+象牙白",
+    "浅紫色+奶咖色","薄荷绿+米色系","香槟金+暖白色",
+    "淡桃粉+象牙白","燕麦色+暖灰色","奶杏色+柔粉色","米白+浅咖色"
+  ];
+
+  const materials = [
+    "烤漆铝板+亚克力发光字","亚克力立体字+霓虹灯",
+    "软膜灯箱+金属包边","木饰面+发光LOGO",
+    "不锈钢包边字+灯带","通体发光字+隐藏灯带",
+    "亚克力通体字+背发光","金属字+暖光洗墙灯",
+    "立体灯箱字+霓虹灯管","雕刻字+嵌入式灯带"
+  ];
+
+  const decorations = [
+    "绿植墙装饰","花艺装置点缀","拱形门框设计",
+    "圆弧造型结构","ins风打卡小景","玻璃橱窗展示",
+    "悬挂霓虹标语","造型灯牌设计","艺术装置点缀","发光LOGO墙"
+  ];
+
+  const atmospheres = [
+    "清新治愈风","少女感风格","ins网红风",
+    "轻奢奶油风","甜系治愈风","韩系极简风",
+    "高级感网红风","柔光打卡风","温柔日系风","ins轻甜风"
+  ];
+
+  const fontStyles = [
+    "可爱手写字体","圆润发光字体","简洁无衬线字体",
+    "立体艺术字体","ins风发光字","柔光灯箱字",
+    "极简发光字","暖光霓虹字体","奶油风字体","打卡风艺术字"
+  ];
+
+  return `白天自然光，门头正立面，完整展示，正面平视视角，无透视畸变，无遮挡，
+  ${randomItem(atmospheres)}，
+  ${industry}店铺门头设计，
+  整体色调为${randomItem(colorStyles)}，
+  采用${randomItem(materials)}，
+  搭配${randomItem(decorations)}，
+  品牌店名设计为${randomItem(fontStyles)}，
+  日间清晰发光效果，氛围灯自然柔和，
+  8K高清商业写实效果图，细节丰富，色彩自然，可直接施工参考`;
+}
+// 复制单条提示词（永久变灰）
+function copySingle(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    btn.textContent = "已复制";
+  });
+}
+
+// 一键复制全部20组
+function copyAll() {
+  const allText = allPrompts.join("\n\n");
+  navigator.clipboard.writeText(allText).then(() => {
+    alert("✅ 已成功复制全部20组提示词！");
+  });
+}
+
+// 生成20组提示词主函数
+function generatePrompts() {
+  const industry = document.getElementById("industryInput").value.trim();
+  const genBtn = document.getElementById("genBtn");
+  const resultWrap = document.getElementById("resultWrap");
+
+  // 校验输入
+  if (!industry) {
+    alert("请输入店铺行业类型（如：奶茶咖啡、甜品烘焙、美甲美睫等）");
+    return;
+  }
+
+  // 按钮加载状态
+  genBtn.disabled = true;
+  genBtn.textContent = "正在生成...";
+  resultWrap.innerHTML = "";
+  allPrompts = [];
+
+  // 生成逻辑
+  setTimeout(() => {
+    let resultHtml = "";
+    let usedSet = new Set();
+while (allPrompts.length < 20) {
+  const prompt = createPrompt(industry);
+  if (!usedSet.has(prompt)) {
+    usedSet.add(prompt);
+    allPrompts.push(prompt);
+  }
+}
+
+allPrompts.forEach((prompt, i) => {
+  resultHtml += `
+    <div class="result-item">
+      <div class="item-text">${i+1}. ${prompt}</div>
+      <button class="copy-btn" onclick="copySingle('${prompt.replace(/'/g, "&apos;")}', this)">复制</button>
+    </div>
+  `;
+});
+
+    // 添加一键复制按钮
+    resultHtml += `<button class="copy-all-btn" onclick="copyAll()">📋 一键复制全部20组</button>`;
+    
+    // 渲染结果
+    resultWrap.innerHTML = resultHtml;
+    
+    // 恢复按钮状态
+    genBtn.disabled = false;
+    genBtn.textContent = "🚀 生成20组提示词";
+  }, 800);
+}
+</script>
+</body>
+</html>
